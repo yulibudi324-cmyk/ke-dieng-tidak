@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Ke Dieng Tidak?</title>
+<style>
+  body {
+    text-align: center;
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(to top right, #dbeafe, #fef9c3);
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+  }
+  h1 {
+    font-size: 2.2em;
+    color: #1e3a8a;
+    margin-bottom: 40px;
+  }
+  button {
+    padding: 12px 28px;
+    margin: 10px;
+    font-size: 18px;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: 0.3s;
+    position: relative;
+  }
+  .yes {
+    background-color: #4ade80;
+  }
+  .yes:hover {
+    background-color: #22c55e;
+  }
+  .no {
+    background-color: #f87171;
+    position: absolute;
+  }
+  .no:hover {
+    background-color: #ef4444;
+  }
+  #hasil {
+    margin-top: 80px;
+    font-size: 20px;
+    color: #334155;
+  }
+  .heart {
+    position: fixed;
+    font-size: 24px;
+    color: #f43f5e;
+    animation: floatUp 4s ease-in infinite;
+    opacity: 0.9;
+  }
+  @keyframes floatUp {
+    0% { transform: translateY(0) scale(1); opacity: 1; }
+    100% { transform: translateY(-200px) scale(1.5); opacity: 0; }
+  }
+  .loveText {
+    font-size: 1.5em;
+    color: #1e293b;
+    opacity: 0;
+    animation: fadeIn 2s forwards;
+    margin-top: 30px;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+  }
+  audio {
+    display: none;
+  }
+</style>
+</head>
+<body>
+
+  <h1>Ke Dieng tidak? 🌄</h1>
+  <button class="yes" onclick="jawab(true)">Iya dong 😍</button>
+  <button class="no" id="noBtn" onclick="jawab(false)">Nggak ah 😅</button>
+
+  <p id="hasil"></p>
+  <p id="loveText" class="loveText"></p>
+
+  <!-- Musik lembut -->
+  <audio id="musik" autoplay loop>
+    <source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_09b4dfd6c1.mp3?filename=soft-piano-music-112199.mp3" type="audio/mpeg">
+  </audio>
+
+  <!-- Efek salju -->
+  <canvas id="salju"></canvas>
+
+  <script>
+    const noBtn = document.getElementById("noBtn");
+    const hasil = document.getElementById("hasil");
+    const loveText = document.getElementById("loveText");
+
+    // Tombol kabur
+    function randomPosition() {
+      const x = Math.random() * (window.innerWidth - noBtn.offsetWidth);
+      const y = Math.random() * (window.innerHeight - noBtn.offsetHeight);
+      noBtn.style.left = `${x}px`;
+      noBtn.style.top = `${y}px`;
+    }
+    noBtn.addEventListener("mouseenter", randomPosition);
+
+    // Jawaban
+    function jawab(pilih) {
+      if (pilih) {
+        hasil.textContent = "Yeay! Siap-siap jaket tebal ya 🧥❄️";
+        loveText.textContent = "Kita lihat sunrise bareng di Dieng 💕";
+        createHearts();
+      } else {
+        hasil.textContent = "Eh kok bisa kepencet? 😆";
+      }
+    }
+
+    // Efek hati berterbangan
+    function createHearts() {
+      for (let i = 0; i < 20; i++) {
+        const heart = document.createElement("div");
+        heart.classList.add("heart");
+        heart.textContent = "💖";
+        heart.style.left = Math.random() * 100 + "vw";
+        heart.style.animationDuration = 3 + Math.random() * 2 + "s";
+        document.body.appendChild(heart);
+        setTimeout(() => heart.remove(), 4000);
+      }
+    }
+
+    // Efek salju
+    const canvas = document.getElementById("salju");
+    const ctx = canvas.getContext("2d");
+    let w = window.innerWidth;
+    let h = window.innerHeight;
+    canvas.width = w;
+    canvas.height = h;
+
+    let flakes = [];
+    function createFlake() {
+      const x = Math.random() * w;
+      const y = Math.random() * h;
+      const size = Math.random() * 3 + 2;
+      const speed = Math.random() * 1 + 0.5;
+      flakes.push({x, y, size, speed});
+    }
+
+    function drawFlakes() {
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = "white";
+      ctx.beginPath();
+      for (let flake of flakes) {
+        ctx.moveTo(flake.x, flake.y);
+        ctx.arc(flake.x, flake.y, flake.size, 0, Math.PI * 2);
+      }
+      ctx.fill();
+      moveFlakes();
+    }
+
+    function moveFlakes() {
+      for (let flake of flakes) {
+        flake.y += flake.speed;
+        if (flake.y > h) {
+          flake.y = 0;
+          flake.x = Math.random() * w;
+        }
+      }
+    }
+
+    function update() {
+      drawFlakes();
+      requestAnimationFrame(update);
+    }
+
+    for (let i = 0; i < 100; i++) createFlake();
+    update();
+
+    window.addEventListener("resize", () => {
+      w = window.innerWidth;
+      h = window.innerHeight;
+      canvas.width = w;
+      canvas.height = h;
+    });
+  </script>
+
+</body>
+</html>
